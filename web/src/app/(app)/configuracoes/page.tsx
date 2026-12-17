@@ -6,6 +6,8 @@ import { demoExists } from "@/lib/demo";
 import { mailConfigured } from "@/lib/mail";
 import { savePortalSlugAction } from "@/app/actions/portal";
 import { createDemoAction, removeDemoAction } from "@/app/actions/demo";
+import { setClinicalAiAction } from "@/app/actions/clinical-ai";
+import { clinicalAiAvailable } from "@/lib/clinical-ai";
 import { createRoomAction, removeRoomAction, saveClinicAction, setProfessionalColorAction } from "@/app/actions/settings";
 
 export const dynamic = "force-dynamic";
@@ -22,6 +24,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     db.room.findMany({ where: { clinicId: admin.clinicId }, orderBy: { name: "asc" }, include: { _count: { select: { appointments: true } } } }),
     db.professional.findMany({ where: { clinicId: admin.clinicId }, include: { user: { select: { name: true } } }, orderBy: { user: { name: "asc" } } }),
   ]);
+  const clinicalAiOn = !!clinic.settings && typeof clinic.settings === "object" && (clinic.settings as Record<string, unknown>).clinicalAi === true;
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -55,6 +58,21 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           </div>
         </form>
         <p className="text-xs text-zinc-500">Esses dados aparecem em recibos e documentos impressos.</p>
+      </section>
+
+      <section className="space-y-3 rounded border p-5">
+        <div>
+          <h2>IA no prontuário</h2>
+          <p className="text-sm text-zinc-600">
+            Resumo antes da sessão no painel de atendimento, gerado só quando o profissional pede, sem nome nem contato do paciente e sem guardar o texto.
+            Os trechos clínicos são enviados ao provedor de IA (Anthropic), que não usa dados da API para treinar modelos. Informe isso aos pacientes no termo de consentimento.
+          </p>
+          {!clinicalAiAvailable() && <p className="mt-1 text-xs text-amber-700">A chave da IA (ANTHROPIC_API_KEY) não está configurada no servidor.</p>}
+        </div>
+        <form action={setClinicalAiAction} className="flex flex-wrap items-center gap-3">
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="enabled" defaultChecked={clinicalAiOn} /> Ligar a IA no prontuário</label>
+          <button className="rounded border px-3 py-1.5 text-sm">Salvar</button>
+        </form>
       </section>
 
       <section className="flex flex-wrap items-center justify-between gap-3 rounded border p-5">

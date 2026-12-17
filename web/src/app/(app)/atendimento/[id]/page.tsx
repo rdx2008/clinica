@@ -5,6 +5,8 @@ import { decryptField } from "@/lib/crypto";
 import { audit } from "@/lib/audit";
 import { localDate, localTime, STATUS_LABEL } from "@/lib/agenda";
 import { RECORD_TYPE_LABEL, requireClinician } from "@/lib/clinical";
+import { clinicalAiEnabled } from "@/lib/clinical-ai";
+import { AiSummary } from "./ai-summary";
 
 export const dynamic = "force-dynamic";
 
@@ -45,6 +47,7 @@ export default async function AttendancePage({ params }: { params: Promise<{ id:
     db.appointment.count({ where: { clinicId: user.clinicId, patientId: pid, professionalId, status: "COMPARECEU" } }),
   ]);
 
+  const aiOn = await clinicalAiEnabled(user.clinicId);
   await audit({ clinicId: user.clinicId, userId: user.id, action: "ATENDIMENTO_ABERTO", entity: "Appointment", entityId: id });
 
   const pendingTasks = tasks.filter((t) => t.status === "PENDENTE").length;
@@ -79,6 +82,8 @@ export default async function AttendancePage({ params }: { params: Promise<{ id:
         </Link>
         <Link href={`/agenda/${a.id}`} className={chip}>Consulta</Link>
       </div>
+
+      {aiOn && <AiSummary appointmentId={a.id} />}
 
       <section className="space-y-2 rounded-xl border bg-white p-4">
         <h2 className="text-base">Última evolução</h2>

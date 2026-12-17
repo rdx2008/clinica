@@ -55,3 +55,22 @@ export const SUMMARY_SYSTEM = [
   "Se houver item de risco em escala, comece o resumo por esse aviso.",
   "O texto é um apoio de leitura: a avaliação clínica é sempre do profissional.",
 ].join(" ");
+
+export type DraftFormat = "SOAP" | "LIVRE";
+
+// Rascunho de evolução: organiza as anotações do profissional, sem acrescentar nada.
+export function draftSystem(format: DraftFormat): string {
+  const layout =
+    format === "SOAP"
+      ? "Use as seções: S — Relato do paciente; O — Observações do profissional; A — Avaliação / formulação; P — Plano e próximos passos."
+      : "Use as seções: Temas trabalhados; Intervenções; Observações e próximos passos.";
+  return [
+    "Você ajuda um psicólogo a redigir a evolução da sessão a partir das anotações rápidas dele.",
+    "Escreva em português do Brasil, em linguagem técnica e objetiva, na terceira pessoa.",
+    layout,
+    "Use somente o que está nas anotações. Não invente falas, fatos, sintomas ou intervenções.",
+    "Se uma seção não tiver informação, escreva [completar].",
+    "Não faça diagnóstico e não sugira medicação. Mantenha [paciente] onde aparecer.",
+    "Responda apenas com o texto da evolução, sem comentários.",
+  ].join(" ");
+}

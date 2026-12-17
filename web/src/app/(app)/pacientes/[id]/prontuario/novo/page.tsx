@@ -6,6 +6,7 @@ import { canAccessPatient, MAX_RECORD_CHARS, RECORD_TYPE_LABEL, requireClinician
 import { DEFAULT_TEMPLATES, fillTemplate } from "@/lib/record-templates";
 import { decryptField } from "@/lib/crypto";
 import { RecordForm, type TemplateOption } from "./record-form";
+import { clinicalAiEnabled } from "@/lib/clinical-ai";
 
 export const dynamic = "force-dynamic";
 
@@ -76,6 +77,7 @@ export default async function NewRecordPage({
         defaultAppointment={sp.atendimento ?? ""}
         defaultType={defaultType}
         max={MAX_RECORD_CHARS}
+        aiEnabled={await clinicalAiEnabled(user.clinicId)}
       />
     </div>
   );

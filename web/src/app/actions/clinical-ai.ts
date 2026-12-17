@@ -7,13 +7,13 @@ import { db } from "@/lib/db";
 import { decryptField } from "@/lib/crypto";
 import { audit } from "@/lib/audit";
 import { requireRole } from "@/lib/session";
-import { requireClinician } from "@/lib/clinical";
+import { canAccessPatient, requireClinician } from "@/lib/clinical";
 import { localDate } from "@/lib/agenda";
 import { isScaleKey, SCALES, scoreScale } from "@/lib/scales";
 import { readScaleData } from "@/lib/scale-data";
 import { registerFailure, tooManyAttempts } from "@/lib/rate-limit";
 import { redactName, type SummaryInput } from "@/lib/clinical-ai-core";
-import { clinicalAiEnabled, generateSessionSummary } from "@/lib/clinical-ai";
+import { clinicalAiEnabled, generateEvolutionDraft, generateSessionSummary } from "@/lib/clinical-ai";
 
 export type SummaryState = { text?: string; error?: string };
 
@@ -81,4 +81,28 @@ export async function summarizeSessionAction(_prev: SummaryState, formData: Form
   const r = await generateSessionSummary(input);
   await audit({ clinicId: user.clinicId, userId: user.id, action: r.ok ? "IA_RESUMO_SESSAO" : "IA_RESUMO_SESSAO_FALHOU", entity: "Appointment", entityId: a.id });
   return r.ok ? { text: r.text } : { error: r.error };
+}
+
+export type DraftState = { text?: string; error?: string; nonce?: number };
+
+// Rascunho de evolução a partir das anotações rápidas do profissional. Nada é salvo aqui:
+// o texto volta para o formulário, onde o profissional revisa antes de salvar o rascunho.
+export async function draftEvolutionAction(_prev: DraftState, formData: FormData): Promise<DraftState> {
+  const { user, professionalId } = await requireClinician();
+  if (!(await clinicalAiEnabled(user.clinicId))) return { error: "A IA no prontuário não está ligada (configuração da clínica ou chave da IA no servidor)." };
+  const patientId = String(formData.get("patientId") ?? "");
+  if (!(await canAccessPatient(user.clinicId, professionalId, patientId))) return { error: "Paciente não encontrado." };
+  const notes = String(formData.get("notes") ?? "").trim();
+  if (notes.length < 20) return { error: "Escreva um pouco mais nas anotações (pelo menos algumas frases)." };
+  if (notes.length > 6000) return { error: "As anotações podem ter até 6000 caracteres." };
+  const format = formData.get("format") === "LIVRE" ? "LIVRE" : "SOAP";
+
+  const key = `ia-evolucao|${user.id}`;
+  if (tooManyAttempts(key, 30)) return { error: "Limite de rascunhos por hora atingido. Tente mais tarde." };
+  registerFailure(key, 60 * 60_000);
+
+  const patient = await db.patient.findFirst({ where: { id: patientId, clinicId: user.clinicId }, select: { fullName: true } });
+  const r = await generateEvolutionDraft(redactName(notes, patient?.fullName ?? ""), format);
+  await audit({ clinicId: user.clinicId, userId: user.id, action: r.ok ? "IA_RASCUNHO_EVOLUCAO" : "IA_RASCUNHO_EVOLUCAO_FALHOU", entity: "Patient", entityId: patientId });
+  return r.ok ? { text: r.text, nonce: Date.now() } : { error: r.error };
 }

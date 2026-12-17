@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { db } from "./db";
-import { buildSummaryPrompt, SUMMARY_SYSTEM, type SummaryInput } from "./clinical-ai-core";
+import { buildSummaryPrompt, draftSystem, SUMMARY_SYSTEM, type DraftFormat, type SummaryInput } from "./clinical-ai-core";
 
 // Modelo usado nos recursos de IA do prontuário. Pode ser trocado pela variável AI_CLINICAL_MODEL.
 const MODEL = process.env.AI_CLINICAL_MODEL || "claude-opus-5-5";
@@ -19,7 +19,7 @@ export async function clinicalAiEnabled(clinicId: string): Promise<boolean> {
 
 export type AiResult = { ok: true; text: string } | { ok: false; error: string };
 
-export async function generateSessionSummary(input: SummaryInput): Promise<AiResult> {
+async function callClinical(system: string, userText: string): Promise<AiResult> {
   if (!clinicalAiAvailable()) return { ok: false, error: "A IA não está configurada no servidor." };
   const client = new Anthropic({ timeout: 60_000 });
   try {
@@ -29,10 +29,10 @@ export async function generateSessionSummary(input: SummaryInput): Promise<AiRes
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
       output_config: { effort: "low" },
-      system: SUMMARY_SYSTEM,
-      messages: [{ role: "user", content: buildSummaryPrompt(input) }],
+      system,
+      messages: [{ role: "user", content: userText }],
     });
-    if (response.stop_reason === "refusal") return { ok: false, error: "A IA não gerou o resumo para este material." };
+    if (response.stop_reason === "refusal") return { ok: false, error: "A IA não gerou texto para este material." };
     const text = response.content
       .filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === "text")
       .map((b) => b.text)
@@ -46,4 +46,12 @@ export async function generateSessionSummary(input: SummaryInput): Promise<AiRes
     if (error instanceof Anthropic.APIError) return { ok: false, error: `A IA está indisponível (código ${error.status ?? "?"}). Tente de novo.` };
     return { ok: false, error: "Não foi possível falar com a IA. Tente de novo." };
   }
+}
+
+export function generateSessionSummary(input: SummaryInput): Promise<AiResult> {
+  return callClinical(SUMMARY_SYSTEM, buildSummaryPrompt(input));
+}
+
+export function generateEvolutionDraft(notes: string, format: DraftFormat): Promise<AiResult> {
+  return callClinical(draftSystem(format), notes);
 }

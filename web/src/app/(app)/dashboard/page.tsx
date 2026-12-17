@@ -81,6 +81,15 @@ export default async function DashboardPage() {
   }
 
   // Pedidos de pacote feitos por profissionais, à espera de venda.
+  // Consultas marcadas pelo próprio paciente na internet nos últimos 7 dias (para a recepção conferir).
+  const onlineBookings = sees("ADMIN", "RECEPCAO")
+    ? await db.appointment.findMany({
+        where: { clinicId, source: "ONLINE", createdAt: { gte: nowPlus(-7 * 24 * 3600_000) }, status: { in: ["AGENDADA", "CONFIRMADA"] } },
+        orderBy: { startsAt: "asc" },
+        take: 10,
+        include: { patient: { select: { fullName: true } }, professional: { include: { user: { select: { name: true } } } } },
+      })
+    : [];
   const pendingPackages = sees("ADMIN", "FINANCEIRO", "RECEPCAO") ? await db.packageRequest.count({ where: { clinicId, status: "PENDENTE" } }) : 0;
 
   // Aniversariantes de hoje e dos próximos 7 dias.
@@ -127,6 +136,22 @@ export default async function DashboardPage() {
           <ul className="divide-y divide-blue-200 text-sm">
             {newAnswers.map((r, i) => (
               <li key={i}><Link href={`/pacientes/${r.patientId}/escalas`} className="flex justify-between gap-2 py-1.5 hover:underline"><span>{r.name}</span><span className="text-xs text-blue-800">{r.scale}</span></Link></li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {onlineBookings.length > 0 && (
+        <section className="space-y-2 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm">
+          <h2 className="text-base text-emerald-950">Marcados pela internet (últimos 7 dias)</h2>
+          <ul className="space-y-1">
+            {onlineBookings.map((a) => (
+              <li key={a.id} className="flex flex-wrap items-center justify-between gap-2">
+                <span>
+                  <strong>{a.patient.fullName}</strong> · {localDate(a.startsAt).split("-").reverse().join("/")} {localTime(a.startsAt)} · {a.professional.user.name}
+                </span>
+                <Link href={`/agenda/${a.id}`} className="text-emerald-800 underline">Conferir</Link>
+              </li>
             ))}
           </ul>
         </section>

@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import { addDays, dayRange, localDate, localTime, nowPlus, STATUS_LABEL } from "@/lib/agenda";
 import { formatBRL } from "@/lib/money";
+import { listDropouts } from "@/lib/dropout";
 
 export const dynamic = "force-dynamic";
 
@@ -90,6 +91,8 @@ export default async function DashboardPage() {
         include: { patient: { select: { fullName: true } }, professional: { include: { user: { select: { name: true } } } } },
       })
     : [];
+  // Pacientes que pararam de vir sem encerramento (30 dias).
+  const dropouts = sees("ADMIN", "RECEPCAO") ? (await listDropouts(clinicId, 30)).length : isProf && prof ? (await listDropouts(clinicId, 30, prof.id)).length : 0;
   const pendingPackages = sees("ADMIN", "FINANCEIRO", "RECEPCAO") ? await db.packageRequest.count({ where: { clinicId, status: "PENDENTE" } }) : 0;
 
   // Aniversariantes de hoje e dos próximos 7 dias.
@@ -155,6 +158,12 @@ export default async function DashboardPage() {
             ))}
           </ul>
         </section>
+      )}
+
+      {dropouts > 0 && (
+        <Link href="/pacientes/sem-retorno" className="block rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          {dropouts} paciente(s) sem retorno há mais de 30 dias, sem consulta marcada e sem encerramento. <span className="underline">Ver lista</span>
+        </Link>
       )}
 
       {pendingPackages > 0 && (

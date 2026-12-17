@@ -54,6 +54,7 @@ export default async function PatientsPage({
           <p className="text-sm text-zinc-600">{total} {inativos ? "inativo(s)" : "ativo(s)"}{tag && ` com a etiqueta “${tag}”`}</p>
         </div>
         <div className="flex gap-2">
+          <Link href="/pacientes/sem-retorno" className="rounded border px-3 py-2 text-sm">Sem retorno</Link>
           {user.role !== "PROFISSIONAL" && <Link href="/pacientes/importar" className="rounded border px-3 py-2 text-sm">Importar planilha</Link>}
           <Link href="/pacientes/novo" className="rounded bg-emerald-700 px-3 py-2 text-sm text-white">Novo paciente</Link>
         </div>

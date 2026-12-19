@@ -5,10 +5,11 @@ import { db } from "@/lib/db";
 import { decryptField, encryptField } from "@/lib/crypto";
 import { requireRole } from "@/lib/session";
 import { audit } from "@/lib/audit";
-import { placeholderCount, renderTemplate, sendTemplate, waToE164 } from "@/lib/whatsapp";
+import { placeholderCount, renderTemplate, waToE164 } from "@/lib/whatsapp";
 import { fetchMetaTemplates, mapMetaStatus } from "@/lib/wa-meta";
 import { localDate, localTime } from "@/lib/agenda";
 import { reminderVars } from "@/lib/reminders";
+import { isEvolution, waSendTemplate } from "@/lib/wa-send";
 
 // ---- Atribuição, notas internas e respostas rápidas ----
 
@@ -64,12 +65,12 @@ export async function sendTemplateManualAction(formData: FormData) {
 
   const [patient, template, account] = await Promise.all([
     db.patient.findFirst({ where: { id: patientId, clinicId: user.clinicId } }),
-    db.waTemplate.findFirst({ where: { id: templateId, clinicId: user.clinicId, status: "APROVADO" } }),
+    db.waTemplate.findFirst({ where: { id: templateId, clinicId: user.clinicId } }),
     db.waAccount.findFirst({ where: { clinicId: user.clinicId, status: "ATIVA" } }),
   ]);
   if (!patient?.phoneE164) return back("O paciente precisa ter telefone cadastrado.");
-  if (!template) return back("Selecione um modelo aprovado.");
   if (!account) return back("WhatsApp não configurado.");
+  if (!template || (!isEvolution(account) && template.status !== "APROVADO")) return back("Selecione um modelo aprovado.");
   const optin = await db.consent.findFirst({ where: { patientId, type: "WHATSAPP_OPTIN", revokedAt: null }, select: { id: true } });
   if (!optin) return back("O paciente não autorizou contato por WhatsApp.");
 
@@ -87,14 +88,7 @@ export async function sendTemplateManualAction(formData: FormData) {
     professional: next?.professional.user.name ?? "",
   }).slice(0, needed);
 
-  const result = await sendTemplate({
-    token: decryptField(account.tokenEnc),
-    phoneNumberId: account.phoneNumberId,
-    to: patient.phoneE164,
-    name: template.name,
-    language: template.language,
-    vars,
-  });
+  const result = await waSendTemplate(account, { to: patient.phoneE164, name: template.name, language: template.language, body: template.body, vars });
   const contact = waToE164(patient.phoneE164);
   const conv = await db.waConversation.upsert({
     where: { clinicId_waContact: { clinicId: user.clinicId, waContact: contact } },
@@ -126,6 +120,7 @@ export async function syncTemplatesAction() {
     redirect(`/configuracoes/whatsapp/modelos${m ? `?erro=${encodeURIComponent(m)}` : ok ? `?ok=${encodeURIComponent(ok)}` : ""}`);
   const account = await db.waAccount.findFirst({ where: { clinicId: user.clinicId, status: "ATIVA" } });
   if (!account) return back("Configure o WhatsApp antes de sincronizar.");
+  if (isEvolution(account) || !account.tokenEnc || !account.wabaId) return back("A sincronização de modelos é só para a API oficial da Meta. Na conexão por QR code os modelos não precisam de aprovação.");
 
   const res = await fetchMetaTemplates({ token: decryptField(account.tokenEnc), wabaId: account.wabaId });
   if (!res.ok) return back(res.error);

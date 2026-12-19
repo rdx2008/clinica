@@ -44,6 +44,9 @@ As migrações usam a extensão `btree_gist`. O usuário padrão do Postgres do 
 | `CRON_SECRET` | gerada no passo 1 |
 | `WHATSAPP_VERIFY_TOKEN` | gerada no passo 1 |
 | `WHATSAPP_APP_SECRET` | segredo do app na Meta (passo 6) |
+| `EVOLUTION_API_URL` | endereço da Evolution API (conexão do WhatsApp pelo QR code), ex.: `https://evoapi.seudominio.com` |
+| `EVOLUTION_API_KEY` | chave global da Evolution API (cria as instâncias das clínicas) |
+| `EVOLUTION_DAILY_CAP` | opcional: teto diário de mensagens automáticas por clínica na Evolution (padrão 150) |
 | `ANTHROPIC_API_KEY` | opcional: só se for usar a IA de recepção |
 | `AI_MODEL` | opcional (padrão `claude-haiku-5-5`) |
 

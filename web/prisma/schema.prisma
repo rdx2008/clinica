@@ -393,12 +393,17 @@ model ClinicalAccessGrant {
 }
 
 model WaAccount {
-  id            String @id @default(cuid())
+  id            String  @id @default(cuid())
   clinicId      String
-  phoneNumberId String
-  wabaId        String
-  tokenEnc      String
-  status        String @default("PENDENTE")
+  provider      String  @default("META") // META (API oficial) | EVOLUTION (WhatsApp Web via Evolution API)
+  phoneNumberId String? // META
+  wabaId        String? // META
+  tokenEnc      String? // META (criptografado)
+  evoInstance   String? @unique // EVOLUTION: nome da instância
+  evoTokenEnc   String? // EVOLUTION: chave da instância (criptografada)
+  evoNumber     String? // EVOLUTION: número conectado (E.164)
+  webhookSecret String? // EVOLUTION: segredo que o webhook precisa trazer
+  status        String  @default("PENDENTE")
 
   clinic Clinic @relation(fields: [clinicId], references: [id])
 }

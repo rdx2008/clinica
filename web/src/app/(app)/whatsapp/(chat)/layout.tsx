@@ -9,6 +9,7 @@ export const dynamic = "force-dynamic";
 
 export default async function WhatsappLayout({ children }: { children: React.ReactNode }) {
   const user = await requireRole("ADMIN", "RECEPCAO");
+  const evoProvider = (await db.waAccount.findFirst({ where: { clinicId: user.clinicId }, select: { provider: true } }))?.provider === "EVOLUTION";
 
   const [account, convs, staff] = await Promise.all([
     db.waAccount.findFirst({ where: { clinicId: user.clinicId }, select: { id: true } }),
@@ -46,7 +47,7 @@ export default async function WhatsappLayout({ children }: { children: React.Rea
       transferred: c.aiState === "TRANSFERIDA",
       assignedTo: c.assignedTo,
       assignedName: c.assignedTo ? (staffName.get(c.assignedTo) ?? "atribuída") : null,
-      windowOpen: windowOpen(c.windowExpiresAt),
+      windowOpen: !evoProvider && windowOpen(c.windowExpiresAt),
     };
   });
 

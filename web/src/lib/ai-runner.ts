@@ -1,6 +1,6 @@
 import { db } from "./db";
 import { decryptField, encryptField } from "./crypto";
-import { sendText, windowOpen } from "./whatsapp";
+import { canSendFreeText, waSendText } from "./wa-send";
 import {
   buildSystemPrompt,
   callModel,
@@ -20,18 +20,17 @@ type Msgs = { message?: string };
 // Trata uma mensagem recebida: crise e dúvidas vão para humano; o resto a IA responde com o conteúdo aprovado.
 export async function handleInbound(conversationId: string, text: string) {
   const conv = await db.waConversation.findUnique({ where: { id: conversationId }, include: { clinic: { select: { name: true } } } });
-  if (!conv || conv.aiState !== "ATIVA" || !windowOpen(conv.windowExpiresAt)) return;
+  if (!conv || conv.aiState !== "ATIVA") return;
 
   const config = await db.aiConfig.findUnique({ where: { clinicId: conv.clinicId } });
   const cfg = (config?.approvedContent ?? {}) as Cfg;
   if (!config || !cfg.enabled) return;
 
   const account = await db.waAccount.findFirst({ where: { clinicId: conv.clinicId, status: "ATIVA" } });
-  if (!account) return;
-  const token = decryptField(account.tokenEnc);
+  if (!account || !canSendFreeText(account, conv.windowExpiresAt)) return;
 
   const say = async (body: string) => {
-    const r = await sendText({ token, phoneNumberId: account.phoneNumberId, to: conv.waContact, body });
+    const r = await waSendText(account, conv.waContact, body, { delayMs: 1500 });
     await db.waMessage.create({
       data: {
         conversationId: conv.id,

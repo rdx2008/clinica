@@ -1,7 +1,9 @@
 import { Prisma } from "@prisma/client";
 import { db } from "./db";
-import { decryptField, encryptField } from "./crypto";
-import { placeholderCount, renderTemplate, sendTemplate, waToE164 } from "./whatsapp";
+import { encryptField } from "./crypto";
+import { placeholderCount, renderTemplate, waToE164 } from "./whatsapp";
+import { EVO_DAILY_CAP, EVO_PER_RUN, isEvolution, pause, typingDelay, waSendTemplate } from "./wa-send";
+import { automatedSentToday } from "./wa-limits";
 import { noticeVars, portalUrl, type NoticeKind } from "./portal-notice-core";
 
 const MAX_PER_RUN = 100;
@@ -12,7 +14,7 @@ const TERMS_HORIZON_MS = 14 * 24 * 3600_000; // termos: só para quem tem consul
 export async function runPortalNotices(now: Date = new Date()) {
   const stats = { enviados: 0, falhas: 0, ignorados: 0 };
   const automations = await db.automation.findMany({
-    where: { active: true, trigger: "PENDENCIA", template: { status: "APROVADO" } },
+    where: { active: true, trigger: "PENDENCIA" },
     include: { template: true },
   });
 
@@ -21,7 +23,10 @@ export async function runPortalNotices(now: Date = new Date()) {
     const url = portalUrl(process.env.APP_URL ?? process.env.COOLIFY_URL, clinic?.portalSlug ?? null);
     const account = await db.waAccount.findFirst({ where: { clinicId: auto.clinicId, status: "ATIVA" } });
     if (!url || !account) continue;
-    const token = decryptField(account.tokenEnc);
+    if (!isEvolution(account) && auto.template.status !== "APROVADO") continue;
+    const evo = isEvolution(account);
+    let sentThisRun = 0;
+    let dailyLeft = evo ? EVO_DAILY_CAP - (await automatedSentToday(auto.clinicId)) : Infinity;
 
     // Pendências por paciente.
     const items = new Map<string, { kind: NoticeKind; refId: string }[]>();
@@ -64,6 +69,7 @@ export async function runPortalNotices(now: Date = new Date()) {
     let processed = 0;
     for (const [patientId, list] of items) {
       if (processed >= MAX_PER_RUN) break;
+      if (evo && (sentThisRun >= EVO_PER_RUN || dailyLeft <= 0)) break;
       const fresh = list.filter((i) => !sentKey.has(`${patientId}|${i.kind}|${i.refId}`));
       if (fresh.length === 0) continue;
       processed++;
@@ -89,14 +95,14 @@ export async function runPortalNotices(now: Date = new Date()) {
       }
 
       const vars = noticeVars(patient.fullName.trim().split(/\s+/)[0] ?? "", url, fresh.map((i) => i.kind)).slice(0, Math.max(placeholderCount(auto.template.body), 0));
-      const result = await sendTemplate({
-        token,
-        phoneNumberId: account.phoneNumberId,
-        to: patient.phoneE164!,
-        name: auto.template.name,
-        language: auto.template.language,
-        vars,
-      });
+      if (evo && sentThisRun > 0) await pause();
+      const result = await waSendTemplate(
+        account,
+        { to: patient.phoneE164!, name: auto.template.name, language: auto.template.language, body: auto.template.body, vars },
+        evo ? { delayMs: typingDelay() } : undefined,
+      );
+      sentThisRun++;
+      dailyLeft--;
 
       const contact = waToE164(patient.phoneE164!);
       const conv = await db.waConversation.upsert({

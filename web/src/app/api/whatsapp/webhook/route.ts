@@ -1,10 +1,7 @@
 import { after } from "next/server";
-import { Prisma } from "@prisma/client";
-import { handleInbound } from "@/lib/ai-runner";
-import { handleConfirmationReply } from "@/lib/wa-confirm";
 import { db } from "@/lib/db";
-import { encryptField } from "@/lib/crypto";
-import { isStopKeyword, parseWebhook, verifySignature, waToE164, WINDOW_MS } from "@/lib/whatsapp";
+import { parseWebhook, verifySignature } from "@/lib/whatsapp";
+import { processAfterInbound, storeInbound } from "@/lib/wa-inbound";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +15,7 @@ export async function GET(request: Request) {
   return new Response("Forbidden", { status: 403 });
 }
 
-// Recebimento de mensagens e status. Idempotente: a Meta reenvia eventos, o waMessageId é único.
+// Recebimento de mensagens e status da API oficial. Idempotente: a Meta reenvia eventos, o waMessageId é único.
 export async function POST(request: Request) {
   const secret = process.env.WHATSAPP_APP_SECRET ?? "";
   const raw = await request.text();
@@ -37,47 +34,10 @@ export async function POST(request: Request) {
 
   try {
     for (const m of messages) {
-      const account = await db.waAccount.findFirst({ where: { phoneNumberId: m.phoneNumberId }, select: { clinicId: true } });
+      const account = await db.waAccount.findFirst({ where: { provider: "META", phoneNumberId: m.phoneNumberId }, select: { clinicId: true } });
       if (!account) continue; // número não cadastrado em nenhuma clínica
-      const clinicId = account.clinicId;
-      const phone = waToE164(m.from);
-
-      const patient = await db.patient.findFirst({ where: { clinicId, phoneE164: phone }, select: { id: true } });
-      const now = new Date();
-      const conv = await db.waConversation.upsert({
-        where: { clinicId_waContact: { clinicId, waContact: phone } },
-        create: { clinicId, waContact: phone, patientId: patient?.id ?? null, lastMsgAt: m.at, windowExpiresAt: new Date(m.at.getTime() + WINDOW_MS), unread: 1 },
-        update: { lastMsgAt: m.at, windowExpiresAt: new Date(m.at.getTime() + WINDOW_MS), unread: { increment: 1 }, ...(patient ? { patientId: patient.id } : {}) },
-      });
-
-      try {
-        await db.waMessage.create({
-          data: {
-            conversationId: conv.id,
-            direction: "ENTRADA",
-            type: m.type,
-            body: m.text ? encryptField(m.text) : null,
-            waMessageId: m.id,
-            status: "RECEBIDA",
-          },
-        });
-      } catch (e) {
-        if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") continue; // reenvio já processado
-        throw e;
-      }
-
-      if (m.type === "text" && m.text) forAi.push({ conversationId: conv.id, text: m.text });
-
-      // Pedido de descadastro: revoga a autorização de WhatsApp do paciente (LGPD).
-      if (patient && isStopKeyword(m.text)) {
-        await db.consent.updateMany({
-          where: { patientId: patient.id, type: "WHATSAPP_OPTIN", revokedAt: null },
-          data: { revokedAt: now },
-        });
-        await db.auditLog.create({
-          data: { clinicId, action: "WHATSAPP_OPTOUT_POR_MENSAGEM", entity: "Patient", entityId: patient.id },
-        });
-      }
+      const convId = await storeInbound(account.clinicId, { id: m.id, fromDigits: m.from, type: m.type, text: m.text, at: m.at });
+      if (convId && m.type === "text" && m.text) forAi.push({ conversationId: convId, text: m.text });
     }
 
     for (const s of statuses) {
@@ -91,18 +51,6 @@ export async function POST(request: Request) {
     return new Response("Error", { status: 500 });
   }
   // A IA responde depois de confirmar o recebimento à Meta (que espera resposta rápida).
-  if (forAi.length) {
-    after(async () => {
-      for (const item of forAi) {
-        try {
-          // Confirmação/cancelamento por resposta curta tem prioridade; o resto vai para a IA (se ligada).
-          if (await handleConfirmationReply(item.conversationId, item.text)) continue;
-          await handleInbound(item.conversationId, item.text);
-        } catch {
-          // falha da IA nunca derruba o webhook; a conversa segue para atendimento humano
-        }
-      }
-    });
-  }
+  if (forAi.length) after(() => processAfterInbound(forAi));
   return new Response("OK", { status: 200 });
 }

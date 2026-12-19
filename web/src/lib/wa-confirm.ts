@@ -1,7 +1,8 @@
 import { db } from "./db";
-import { decryptField, encryptField } from "./crypto";
+import { encryptField } from "./crypto";
 import { localDate, localTime, nowPlus } from "./agenda";
-import { parseConfirmationReply, sendText } from "./whatsapp";
+import { parseConfirmationReply } from "./whatsapp";
+import { waSendText } from "./wa-send";
 
 // Trata a resposta do paciente a um lembrete ("1"/"sim" confirma; "2"/"não" pede cancelamento).
 // Devolve true quando a mensagem foi tratada (e a IA não deve responder).
@@ -41,7 +42,7 @@ export async function handleConfirmationReply(conversationId: string, text: stri
   }
 
   if (account) {
-    const r = await sendText({ token: decryptField(account.tokenEnc), phoneNumberId: account.phoneNumberId, to: conv.waContact, body: reply });
+    const r = await waSendText(account, conv.waContact, reply, { delayMs: 1200 });
     await db.waMessage.create({
       data: {
         conversationId: conv.id,

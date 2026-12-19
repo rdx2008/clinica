@@ -4,10 +4,10 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { decryptField, encryptField } from "@/lib/crypto";
+import { encryptField } from "@/lib/crypto";
 import { requireRole } from "@/lib/session";
 import { audit } from "@/lib/audit";
-import { sendText, windowOpen } from "@/lib/whatsapp";
+import { canSendFreeText, waSendText } from "@/lib/wa-send";
 
 const accountSchema = z.object({
   phoneNumberId: z.string().trim().regex(/^\d{5,25}$/, "ID do número inválido (apenas dígitos)"),
@@ -23,13 +23,14 @@ export async function saveAccountAction(formData: FormData) {
   const d = parsed.data;
 
   const existing = await db.waAccount.findFirst({ where: { clinicId: user.clinicId } });
+  if (existing && existing.provider === "EVOLUTION") return back("Esta clínica está conectada pelo QR code. Desconecte antes de mudar para a API oficial.");
   if (!existing && !d.token) return back("Informe o token de acesso.");
 
   // Um número só pode pertencer a uma clínica (evita receber mensagens de outra).
   const taken = await db.waAccount.findFirst({ where: { phoneNumberId: d.phoneNumberId, clinicId: { not: user.clinicId } }, select: { id: true } });
   if (taken) return back("Esse número já está vinculado a outra clínica.");
 
-  const data = { phoneNumberId: d.phoneNumberId, wabaId: d.wabaId, status: "ATIVA", ...(d.token ? { tokenEnc: encryptField(d.token) } : {}) };
+  const data = { provider: "META", phoneNumberId: d.phoneNumberId, wabaId: d.wabaId, status: "ATIVA", ...(d.token ? { tokenEnc: encryptField(d.token) } : {}) };
   if (existing) await db.waAccount.update({ where: { id: existing.id }, data });
   else await db.waAccount.create({ data: { clinicId: user.clinicId, tokenEnc: encryptField(d.token!), ...data } });
 
@@ -46,13 +47,13 @@ export async function sendReplyAction(formData: FormData) {
   const conv = await db.waConversation.findFirst({ where: { id, clinicId: user.clinicId } });
   if (!conv) redirect("/whatsapp");
   if (!body || body.length > 2000) return back("Escreva uma mensagem de até 2000 caracteres.");
-  // Texto livre só é permitido por até 24h após a última mensagem do paciente (regra da Meta).
-  if (!windowOpen(conv.windowExpiresAt)) return back("Janela de 24h encerrada: só é possível enviar mensagem modelo aprovada (ainda não disponível).");
 
   const account = await db.waAccount.findFirst({ where: { clinicId: user.clinicId, status: "ATIVA" } });
-  if (!account) return back("WhatsApp não configurado.");
+  if (!account) return back("WhatsApp não configurado ou desconectado.");
+  // Na API oficial, texto livre só por até 24h após a última mensagem do paciente (regra da Meta).
+  if (!canSendFreeText(account, conv.windowExpiresAt)) return back("Janela de 24h encerrada: envie uma mensagem modelo aprovada em Nova conversa.");
 
-  const result = await sendText({ token: decryptField(account.tokenEnc), phoneNumberId: account.phoneNumberId, to: conv.waContact, body });
+  const result = await waSendText(account, conv.waContact, body);
   await db.waMessage.create({
     data: {
       conversationId: conv.id,

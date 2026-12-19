@@ -5,7 +5,7 @@ import { decryptField } from "@/lib/crypto";
 import { requireRole } from "@/lib/session";
 import { audit } from "@/lib/audit";
 import { formatPhoneBR } from "@/lib/br";
-import { windowOpen } from "@/lib/whatsapp";
+import { canSendFreeText } from "@/lib/wa-send";
 import { setAiStateAction } from "@/app/actions/whatsapp";
 import { addNoteAction, assignConversationAction } from "@/app/actions/whatsapp2";
 import { ScrollToBottom } from "@/components/scroll-to-bottom";
@@ -53,7 +53,8 @@ export default async function ConversationPage({
     db.quickReply.findMany({ where: { clinicId: user.clinicId }, orderBy: { title: "asc" }, select: { id: true, title: true, body: true } }),
   ]);
   const staffName = new Map(staff.map((s) => [s.id, s.name]));
-  const open = windowOpen(conv.windowExpiresAt);
+  const waAcc = await db.waAccount.findFirst({ where: { clinicId: user.clinicId }, select: { provider: true } });
+  const open = canSendFreeText(waAcc ?? { provider: "META" }, conv.windowExpiresAt);
 
   const items = [
     ...conv.messages.map((m) => ({ kind: "msg" as const, at: m.createdAt, m })),

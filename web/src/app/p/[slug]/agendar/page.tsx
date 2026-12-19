@@ -121,7 +121,7 @@ export default async function PublicBookingPage({
         <form id="dados" action={bookOnlineAction} className="space-y-3 rounded-2xl border bg-white p-5 shadow-sm">
           <h2 className="text-base">Seus dados</h2>
           <p className="text-sm text-zinc-700">
-            {service.name} com <strong>{prof.user.name}</strong> em <strong>{weekdayLabel(date)}, {fmt(date)} às {time}</strong>.
+            {service.name} com <strong>{prof.user.name}</strong> em <strong>{weekdayLabel(date)} às {time}</strong>.
           </p>
           <input type="hidden" name="slug" value={slug} />
           <input type="hidden" name="serviceId" value={service.id} />

@@ -14,7 +14,7 @@ const btn = "rounded border px-2 py-1 text-xs";
 const LABEL = { PENDENTE: "Pendente", PAGA: "Paga", VENCIDA: "Vencida", CANCELADA: "Cancelada" } as const;
 const STYLE = {
   PENDENTE: "bg-zinc-100 text-zinc-700",
-  PAGA: "bg-emerald-100 text-emerald-800",
+  PAGA: "bg-green-100 text-green-800",
   VENCIDA: "bg-red-100 text-red-700",
   CANCELADA: "bg-zinc-100 text-zinc-400 line-through",
 } as const;
@@ -119,7 +119,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
                     if (inv && inv.status !== "ERRO" && inv.status !== "CANCELADA") {
                       return (
                         <span className="flex items-center gap-1">
-                          <span className={`rounded px-2 py-0.5 text-xs ${inv.status === "EMITIDA" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>
+                          <span className={`rounded px-2 py-0.5 text-xs ${inv.status === "EMITIDA" ? "bg-green-100 text-green-800" : "bg-amber-100 text-amber-800"}`}>
                             NFS-e {inv.status === "EMITIDA" ? `nº ${inv.number ?? ""}` : inv.status === "CANCELANDO" ? "cancelando" : "em processamento"}
                           </span>
                           {inv.pdfUrl && <a href={inv.pdfUrl} target="_blank" rel="noopener noreferrer" className={btn}>PDF</a>}

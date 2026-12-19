@@ -5,7 +5,7 @@ import { decryptField } from "@/lib/crypto";
 import { ageYears, formatPhoneBR, maskCpf } from "@/lib/br";
 import { requireRole } from "@/lib/session";
 import { audit } from "@/lib/audit";
-import { localDate, localTime, nowPlus, STATUS_LABEL } from "@/lib/agenda";
+import { localDate, localTime, nowPlus, STATUS_LABEL, STATUS_STYLE } from "@/lib/agenda";
 import { effectiveStatus, formatBRL } from "@/lib/money";
 import {
   addContactAction,
@@ -30,14 +30,6 @@ function fmtDate(d: Date) {
   return d.toLocaleDateString("pt-BR", { timeZone: "UTC" });
 }
 
-const STATUS_STYLE: Record<string, string> = {
-  AGENDADA: "bg-zinc-100 text-zinc-700",
-  CONFIRMADA: "bg-emerald-100 text-emerald-800",
-  COMPARECEU: "bg-blue-100 text-blue-800",
-  FALTOU: "bg-amber-100 text-amber-800",
-  CANCELADA: "bg-red-100 text-red-700",
-  REMARCADA: "bg-zinc-100 text-zinc-500",
-};
 
 export default async function PatientPage({
   params,
@@ -120,7 +112,7 @@ export default async function PatientPage({
               {age !== null && <span>{age} anos</span>}
               {p.phoneE164 && <span>{formatPhoneBR(p.phoneE164)}</span>}
               {p.status === "INATIVO" && <span className="rounded bg-zinc-200 px-2 py-0.5 text-xs">inativo</span>}
-              <span className={`rounded px-2 py-0.5 text-xs ${optinActive ? "bg-emerald-100 text-emerald-800" : "bg-zinc-100 text-zinc-600"}`}>
+              <span className={`rounded px-2 py-0.5 text-xs ${optinActive ? "bg-green-100 text-green-800" : "bg-zinc-100 text-zinc-600"}`}>
                 WhatsApp {optinActive ? "autorizado" : "não autorizado"}
               </span>
               {p.tags.map((t) => (
@@ -252,7 +244,7 @@ export default async function PatientPage({
                     </span>
                     <span className="flex items-center gap-2">
                       <strong>{formatBRL(c.amountCents)}</strong>
-                      <span className={`rounded px-2 py-0.5 text-xs ${eff === "PAGA" ? "bg-emerald-100 text-emerald-800" : eff === "VENCIDA" ? "bg-red-100 text-red-700" : "bg-zinc-100 text-zinc-700"}`}>
+                      <span className={`rounded px-2 py-0.5 text-xs ${eff === "PAGA" ? "bg-green-100 text-green-800" : eff === "VENCIDA" ? "bg-red-100 text-red-700" : "bg-zinc-100 text-zinc-700"}`}>
                         {eff === "PAGA" ? "Paga" : eff === "VENCIDA" ? "Vencida" : eff === "CANCELADA" ? "Cancelada" : "Pendente"}
                       </span>
                     </span>

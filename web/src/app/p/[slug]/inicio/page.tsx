@@ -103,7 +103,7 @@ export default async function PortalHome({ params, searchParams }: { params: Pro
                       {patients.length > 1 && <> · {name.get(a.patientId)}</>}
                     </p>
                   </div>
-                  <span className={`rounded px-2 py-0.5 text-xs ${a.status === "CONFIRMADA" ? "bg-emerald-100 text-emerald-800" : "bg-zinc-100 text-zinc-700"}`}>{STATUS_LABEL[a.status]}</span>
+                  <span className={`rounded px-2 py-0.5 text-xs ${a.status === "CONFIRMADA" ? "bg-green-100 text-green-800" : "bg-zinc-100 text-zinc-700"}`}>{STATUS_LABEL[a.status]}</span>
                 </div>
                 {a.service.modality === "ONLINE" && a.meetingUrl && (
                   <a href={a.meetingUrl} target="_blank" rel="noopener noreferrer" className="inline-block rounded border px-3 py-1.5 text-sm">Entrar na videochamada</a>

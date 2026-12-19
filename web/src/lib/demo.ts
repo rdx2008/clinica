@@ -38,7 +38,7 @@ export async function createDemoData(clinicId: string): Promise<{ patients: numb
       include: { professional: true },
     });
   const [u1, u2] = await Promise.all([
-    mkProf("Dra. Helena Duarte", "helena", "06/123456", "#0f6b5d"),
+    mkProf("Dra. Helena Duarte", "helena", "06/123456", "#1f5c73"),
     mkProf("Dr. Marcos Vieira", "marcos", "06/654321", "#2563eb"),
   ]);
   const profs = [u1.professional!, u2.professional!];

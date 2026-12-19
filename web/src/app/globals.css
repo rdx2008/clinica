@@ -1,43 +1,47 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------
-   Identidade visual: papel quente + verde-petróleo.
+   Identidade visual "Névoa clínica": fundo cinza-azulado frio, superfícies
+   brancas, tinta azul-ardósia e marca azul-petróleo.
    Redefinimos as escalas "zinc" (neutros) e "emerald" (marca) do Tailwind,
-   assim todas as telas existentes adotam o novo visual sem retrabalho.
+   assim todas as telas adotam o visual sem retrabalho página a página.
 ------------------------------------------------------------------- */
 @theme {
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-heading), Georgia, serif;
+  --font-display: var(--font-body), ui-sans-serif, system-ui, sans-serif;
 
-  /* neutros quentes */
-  --color-zinc-50: #f8f7f3;
-  --color-zinc-100: #f0eee8;
-  --color-zinc-200: #e4e1d8;
-  --color-zinc-300: #d3cfc3;
-  --color-zinc-400: #a9a497;
-  --color-zinc-500: #7b776b;
-  --color-zinc-600: #5d5a50;
-  --color-zinc-700: #45433b;
-  --color-zinc-800: #2e2c27;
-  --color-zinc-900: #1d1c19;
+  /* neutros frios (ardósia) */
+  --color-zinc-50: #f4f7f9;
+  --color-zinc-100: #ebf0f3;
+  --color-zinc-200: #dfe6ea;
+  --color-zinc-300: #c9d3d9;
+  --color-zinc-400: #94a3ae;
+  --color-zinc-500: #6b7b87;
+  --color-zinc-600: #4f5f6b;
+  --color-zinc-700: #3a4852;
+  --color-zinc-800: #24323c;
+  --color-zinc-900: #13212c;
 
-  /* marca: verde-petróleo */
-  --color-emerald-50: #eaf5f2;
-  --color-emerald-100: #d3ebe5;
-  --color-emerald-200: #a9d6cc;
-  --color-emerald-600: #14806f;
-  --color-emerald-700: #0f6b5d;
-  --color-emerald-800: #0b5449;
-  --color-emerald-900: #083d35;
+  /* marca: azul-petróleo */
+  --color-emerald-50: #eaf3f5;
+  --color-emerald-100: #d6e8ed;
+  --color-emerald-200: #accfd9;
+  --color-emerald-300: #7fb2c2;
+  --color-emerald-600: #2a7088;
+  --color-emerald-700: #1f5c73;
+  --color-emerald-800: #174a5d;
+  --color-emerald-900: #103746;
+  --color-emerald-950: #0a2530;
 
-  --shadow-card: 0 1px 2px rgb(29 28 25 / 0.04), 0 1px 3px rgb(29 28 25 / 0.05);
+  --shadow-card: 0 1px 2px rgb(19 33 44 / 0.04);
 }
 
 :root {
-  --paper: #f4f2ec;
-  --ink: #1d1c19;
-  --line: #e4e1d8;
-  --brand: #0f6b5d;
+  --paper: #f2f5f7;
+  --ink: #13212c;
+  --line: #dfe6ea;
+  --brand: #1f5c73;
+  --brand-soft: #e3eef1;
   color-scheme: light;
 }
 
@@ -55,22 +59,30 @@
     color: var(--ink);
     font-family: var(--font-sans);
     font-size: 15px;
-    line-height: 1.5;
+    line-height: 1.55;
     -webkit-font-smoothing: antialiased;
   }
 
   h1,
-  h2 {
+  h2,
+  h3 {
     font-family: var(--font-display);
-    letter-spacing: -0.01em;
     color: var(--ink);
+    letter-spacing: -0.015em;
   }
   h1 {
-    font-weight: 600;
+    font-weight: 650;
   }
   h2 {
     font-weight: 600;
-    font-size: 1.05rem;
+    font-size: 1.02rem;
+  }
+
+  /* números de tabelas e indicadores alinhados */
+  table,
+  time,
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
   }
 
   a {
@@ -78,11 +90,11 @@
   }
 
   /* campos de formulário */
-  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]),
   select,
   textarea {
     background: #fff;
-    border-radius: 0.6rem;
+    border-radius: 0.5rem;
     transition: border-color 0.15s, box-shadow 0.15s;
   }
   input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):hover,
@@ -95,7 +107,7 @@
   textarea:focus-visible {
     outline: none;
     border-color: var(--brand);
-    box-shadow: 0 0 0 3px rgb(15 107 93 / 0.18);
+    box-shadow: 0 0 0 3px rgb(31 92 115 / 0.16);
   }
   input::placeholder,
   textarea::placeholder {
@@ -110,17 +122,14 @@
   button,
   [role="button"] {
     cursor: pointer;
-    transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.05s;
-  }
-  button:active {
-    transform: translateY(0.5px);
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
   }
   button.border,
   a.border {
     background: #fff;
-    border-radius: 0.6rem;
+    border-radius: 0.5rem;
     font-weight: 500;
-    box-shadow: var(--shadow-card);
+    color: var(--color-zinc-800);
   }
   button.border:hover,
   a.border:hover {
@@ -131,9 +140,8 @@
   /* ação primária */
   button.bg-emerald-700,
   a.bg-emerald-700 {
-    border-radius: 0.6rem;
+    border-radius: 0.5rem;
     font-weight: 600;
-    box-shadow: 0 1px 2px rgb(15 107 93 / 0.3);
   }
   button.bg-emerald-700:hover,
   a.bg-emerald-700:hover {
@@ -150,14 +158,25 @@
     outline-offset: 2px;
   }
 
-  /* cartões: qualquer bloco com "rounded border" (exceto controles) vira cartão branco */
-  :is(section, div, ul, details, form, pre).rounded.border {
+  /* cartões: blocos com "rounded border" (exceto controles) viram superfície branca */
+  :is(section, div, ul, details, form, pre, article).rounded.border,
+  :is(section, div, ul, details, form, pre, article).rounded-xl.border,
+  :is(section, div, ul, details, form, pre, article).rounded-2xl.border {
     background: #fff;
     box-shadow: var(--shadow-card);
-    border-radius: 0.9rem;
+    border-radius: 0.75rem;
   }
   ul.divide-y > li:hover:has(> a) {
     background: var(--color-zinc-50);
+  }
+
+  /* avisos coloridos: mais discretos (fundo leve + faixa lateral) */
+  :is(p, a, div, section).bg-amber-50 {
+    background: #fdf8ec;
+    border-color: #f0dfb0;
+  }
+  :is(p, div, section)[role="alert"].bg-red-50 {
+    background: #fdf1f0;
   }
 
   details > summary {
@@ -179,6 +198,7 @@
 
   table thead {
     background: var(--color-zinc-50);
+    color: var(--color-zinc-600);
   }
 
   code {
@@ -189,49 +209,48 @@
   }
 }
 
-/* ---------- navegação lateral ---------- */
+/* ---------- navegação lateral (clara) ---------- */
 .nav-link {
   display: flex;
   align-items: center;
   gap: 0.7rem;
-  padding: 0.55rem 0.75rem;
-  border-radius: 0.65rem;
-  font-size: 0.92rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 0.55rem;
+  font-size: 0.9rem;
   font-weight: 500;
-  color: rgb(255 255 255 / 0.72);
+  color: var(--color-zinc-600);
   transition: background-color 0.15s, color 0.15s;
 }
 .nav-link:hover {
-  background: rgb(255 255 255 / 0.08);
-  color: #fff;
+  background: var(--color-zinc-100);
+  color: var(--ink);
 }
 .nav-link[aria-current="page"] {
-  background: rgb(255 255 255 / 0.14);
-  color: #fff;
-  box-shadow: inset 2px 0 0 #7fe0c9;
+  background: var(--brand-soft);
+  color: #123e4e;
+  font-weight: 600;
+}
+.nav-link[aria-current="page"] svg {
+  color: var(--brand);
 }
 .nav-group {
-  margin: 1.1rem 0.75rem 0.35rem;
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: rgb(255 255 255 / 0.42);
+  margin: 1.1rem 0.7rem 0.3rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-zinc-500);
 }
 
-/* entrada suave das páginas */
-@keyframes rise {
+/* entrada suave das páginas (só opacidade: sem deslocamento) */
+@keyframes appear {
   from {
     opacity: 0;
-    transform: translateY(6px);
   }
   to {
     opacity: 1;
-    transform: none;
   }
 }
 .page-in {
-  animation: rise 0.28s ease-out both;
+  animation: appear 0.18s ease-out both;
 }
 @media (prefers-reduced-motion: reduce) {
   .page-in {

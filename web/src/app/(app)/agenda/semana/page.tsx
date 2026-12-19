@@ -174,14 +174,14 @@ export default async function WeekPage({ searchParams }: { searchParams: Promise
                       const height = Math.max(((eMin - sMin) / 60) * ROW - 2, 22);
                       if (top + height < 0 || top > ROW * HOURS.length) return null;
                       const l = lanes.get(a.id) ?? { lane: 0, lanes: 1 };
-                      const color = colorOf.get(a.professionalId) ?? "#0f6b5d";
+                      const color = colorOf.get(a.professionalId) ?? "#1f5c73";
                       const faltou = a.status === "FALTOU";
                       return (
                         <Link
                           key={a.id}
                           href={`/agenda/${a.id}`}
                           title={`${a.patient.fullName} · ${a.service.name} · ${STATUS_LABEL[a.status]}`}
-                          className="absolute overflow-hidden rounded-md px-1.5 py-0.5 text-[11px] leading-tight shadow-sm transition hover:z-10 hover:shadow-md"
+                          className="absolute overflow-hidden rounded-md px-1.5 py-0.5 text-[11px] leading-tight transition hover:z-10 hover:brightness-95"
                           style={{
                             top: Math.max(top, 0),
                             height,
@@ -189,13 +189,13 @@ export default async function WeekPage({ searchParams }: { searchParams: Promise
                             width: `calc(${100 / l.lanes}% - 4px)`,
                             background: `${color}22`,
                             borderLeft: `3px solid ${color}`,
-                            color: "#1d1c19",
+                            color: "#13212c",
                             opacity: faltou ? 0.6 : 1,
                           }}
                         >
                           <span className="font-semibold">{localTime(a.startsAt)}</span> {a.patient.fullName}
-                          {a.status === "CONFIRMADA" && <span className="ml-1 text-emerald-700">✓</span>}
-                          {a.status === "COMPARECEU" && <span className="ml-1 text-blue-700">●</span>}
+                          {a.status === "CONFIRMADA" && <span className="ml-1 text-sky-700">✓</span>}
+                          {a.status === "COMPARECEU" && <span className="ml-1 text-green-700">●</span>}
                           {faltou && <span className="ml-1 text-amber-700">falta</span>}
                         </Link>
                       );

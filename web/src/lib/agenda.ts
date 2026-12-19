@@ -72,6 +72,17 @@ export const STATUS_LABEL: Record<string, string> = {
   REMARCADA: "Remarcada",
 };
 
+// Cor de cada status (mesma em todas as telas): agendada neutra, confirmada azul,
+// compareceu verde, faltou âmbar, cancelada apagada, remarcada lilás.
+export const STATUS_STYLE: Record<string, string> = {
+  AGENDADA: "bg-zinc-100 text-zinc-700",
+  CONFIRMADA: "bg-sky-100 text-sky-800",
+  COMPARECEU: "bg-green-100 text-green-800",
+  FALTOU: "bg-amber-100 text-amber-800",
+  CANCELADA: "bg-zinc-100 text-zinc-500 line-through",
+  REMARCADA: "bg-violet-100 text-violet-800",
+};
+
 // Status que ocupam o horário (cancelada/remarcada liberam).
 export const ACTIVE_STATUSES = ["AGENDADA", "CONFIRMADA", "COMPARECEU", "FALTOU"] as const;
 
@@ -100,7 +111,7 @@ export function withinAvailability(start: Date, end: Date, windows: Window[]): b
 }
 
 // Paleta usada quando o profissional ainda não escolheu cor na agenda.
-export const DEFAULT_COLORS = ["#0f6b5d", "#2563eb", "#9333ea", "#db2777", "#ea580c", "#ca8a04", "#0891b2", "#4b5563"];
+export const DEFAULT_COLORS = ["#1f5c73", "#2563eb", "#9333ea", "#db2777", "#ea580c", "#ca8a04", "#0891b2", "#4b5563"];
 
 export function professionalColor(color: string | null | undefined, index: number): string {
   return color ?? DEFAULT_COLORS[index % DEFAULT_COLORS.length];

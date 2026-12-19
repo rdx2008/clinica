@@ -136,7 +136,7 @@ export function ChatShell({
                 aria-current={activeId === c.id ? "page" : undefined}
                 className={`flex gap-3 px-3 py-3 hover:bg-zinc-50 ${activeId === c.id ? "bg-emerald-50 hover:bg-emerald-50" : ""}`}
               >
-                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${c.linked ? "bg-emerald-100 text-emerald-800" : "bg-zinc-200 text-zinc-600"}`}>
+                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${c.linked ? "bg-green-100 text-green-800" : "bg-zinc-200 text-zinc-600"}`}>
                   {initials(c.name)}
                 </span>
                 <span className="min-w-0 flex-1">

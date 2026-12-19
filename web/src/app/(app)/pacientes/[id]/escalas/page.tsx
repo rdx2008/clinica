@@ -9,8 +9,8 @@ import { ackRiskAction, assignScaleAction, cancelScaleAction } from "@/app/actio
 
 export const dynamic = "force-dynamic";
 
-const TONE = { ok: "bg-emerald-100 text-emerald-800", leve: "bg-amber-100 text-amber-800", moderado: "bg-orange-100 text-orange-800", grave: "bg-red-100 text-red-700" } as const;
-const BAR = { ok: "#0f6b5d", leve: "#ca8a04", moderado: "#ea580c", grave: "#dc2626" } as const;
+const TONE = { ok: "bg-green-100 text-green-800", leve: "bg-amber-100 text-amber-800", moderado: "bg-orange-100 text-orange-800", grave: "bg-red-100 text-red-700" } as const;
+const BAR = { ok: "#2f8a5b", leve: "#ca8a04", moderado: "#ea580c", grave: "#dc2626" } as const;
 const fmt = (d: Date) => d.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
 
 export default async function ScalesPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ erro?: string }> }) {

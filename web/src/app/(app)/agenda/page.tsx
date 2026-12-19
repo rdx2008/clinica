@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/session";
-import { addDays, dayRange, localDate, localTime, STATUS_LABEL, weekdayLabel } from "@/lib/agenda";
+import { addDays, dayRange, localDate, localTime, STATUS_LABEL, weekdayLabel, STATUS_STYLE } from "@/lib/agenda";
 import { addBlockAction, removeBlockAction, setDefaultMeetingUrlAction } from "@/app/actions/agenda";
 
 export const dynamic = "force-dynamic";
@@ -9,14 +9,6 @@ export const dynamic = "force-dynamic";
 const input = "rounded border px-2 py-1 text-sm";
 const btn = "rounded border px-2 py-1 text-xs";
 
-const STATUS_STYLE: Record<string, string> = {
-  AGENDADA: "bg-zinc-100 text-zinc-700",
-  CONFIRMADA: "bg-emerald-100 text-emerald-800",
-  COMPARECEU: "bg-blue-100 text-blue-800",
-  FALTOU: "bg-amber-100 text-amber-800",
-  CANCELADA: "bg-red-100 text-red-700 line-through",
-  REMARCADA: "bg-zinc-100 text-zinc-500",
-};
 
 export default async function AgendaPage({
   searchParams,

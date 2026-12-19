@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 const input = "w-full rounded border px-3 py-2 text-sm";
 const STATUS_LABEL: Record<string, string> = { EM_ANDAMENTO: "Em andamento", ALCANCADA: "Alcançada", PAUSADA: "Pausada", ABANDONADA: "Abandonada" };
-const STATUS_STYLE: Record<string, string> = { EM_ANDAMENTO: "bg-blue-100 text-blue-800", ALCANCADA: "bg-emerald-100 text-emerald-800", PAUSADA: "bg-amber-100 text-amber-800", ABANDONADA: "bg-zinc-100 text-zinc-600" };
+const STATUS_STYLE: Record<string, string> = { EM_ANDAMENTO: "bg-blue-100 text-blue-800", ALCANCADA: "bg-green-100 text-green-800", PAUSADA: "bg-amber-100 text-amber-800", ABANDONADA: "bg-zinc-100 text-zinc-600" };
 const fmt = (d: Date) => d.toLocaleDateString("pt-BR", { timeZone: "UTC" });
 
 export default async function PlanPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ erro?: string }> }) {

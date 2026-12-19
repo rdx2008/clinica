@@ -76,7 +76,7 @@ export default async function PatientInsurancePage({ params, searchParams }: { p
                       return (
                         <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 py-1.5">
                           <span>{a.code}{a.validUntil && <span className="text-xs text-zinc-500"> · até {fmt(a.validUntil)}</span>}</span>
-                          <span className={`rounded px-2 py-0.5 text-xs ${u >= a.sessionsTotal || aExpired ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"}`}>
+                          <span className={`rounded px-2 py-0.5 text-xs ${u >= a.sessionsTotal || aExpired ? "bg-amber-100 text-amber-800" : "bg-green-100 text-green-800"}`}>
                             {u} de {a.sessionsTotal} sessões{aExpired ? " · vencida" : ""}
                           </span>
                         </li>

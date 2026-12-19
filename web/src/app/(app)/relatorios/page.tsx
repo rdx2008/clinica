@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 const btn = "rounded border px-2 py-1 text-xs";
 
-function Bar({ value, max, color = "#0f6b5d" }: { value: number; max: number; color?: string }) {
+function Bar({ value, max, color = "#1f5c73" }: { value: number; max: number; color?: string }) {
   return (
     <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-100">
       <div className="h-full rounded-full" style={{ width: `${max > 0 ? Math.max(2, (value / max) * 100) : 0}%`, background: color }} />

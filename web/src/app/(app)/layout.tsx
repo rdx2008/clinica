@@ -64,19 +64,19 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   ).filter((g) => g.items.length > 0);
 
   const userBlock = (
-    <div className="flex items-center gap-3 rounded-xl bg-white/[0.07] p-2.5">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-200 text-sm font-semibold text-emerald-900">
+    <div className="flex items-center gap-3 rounded-xl border bg-zinc-50 p-2.5">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-sm font-semibold text-emerald-900">
         {initials(user.name)}
       </span>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium text-white">{user.name}</p>
-        <p className="truncate text-xs text-white/55">{ROLE_LABEL[user.role]}</p>
+        <p className="truncate text-sm font-medium text-zinc-900">{user.name}</p>
+        <p className="truncate text-xs text-zinc-500">{ROLE_LABEL[user.role]}</p>
       </div>
       <form action={logoutAction}>
         <button
           title="Sair"
           aria-label="Sair"
-          className="flex h-8 w-8 items-center justify-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white"
+          className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-200 hover:text-zinc-900"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-[18px] w-[18px]" aria-hidden="true">
             <path d="M9 21H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h4M16 17l5-5-5-5M21 12H9" />
@@ -90,8 +90,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <div className="flex items-center gap-2.5">
       <BrandMark size={34} />
       <div className="min-w-0">
-        <p className="truncate font-[family-name:var(--font-display)] text-[15px] font-semibold leading-tight text-white">{user.clinic.name}</p>
-        <p className="text-[11px] text-white/50">Sistema de Clínicas</p>
+        <p className="truncate text-[15px] font-semibold leading-tight text-zinc-900">{user.clinic.name}</p>
+        <p className="text-[11px] text-zinc-500">Sistema de Clínicas</p>
       </div>
     </div>
   );
@@ -99,7 +99,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <div className="flex min-h-screen">
       {/* barra lateral (telas grandes) */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-emerald-900 px-3 py-4 lg:flex print:!hidden">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r bg-white px-3 py-4 lg:flex print:!hidden">
         <div className="px-2 pb-2">{brand}</div>
         <div className="mt-2 px-1"><CommandPalette /></div>
         <div className="mt-2 flex-1 overflow-y-auto pr-1">
@@ -110,17 +110,17 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* barra superior (celular/tablet) */}
-        <header className="sticky top-0 z-30 border-b border-white/10 bg-emerald-900 lg:hidden print:!hidden">
+        <header className="sticky top-0 z-30 border-b bg-white lg:hidden print:!hidden">
           <details className="group">
             <summary className="flex cursor-pointer items-center justify-between gap-3 px-4 py-3 [&::before]:hidden">
               {brand}
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-white" aria-label="Abrir menu">
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg border bg-white text-zinc-700" aria-label="Abrir menu">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="h-5 w-5" aria-hidden="true">
                   <path d="M4 7h16M4 12h16M4 17h16" />
                 </svg>
               </span>
             </summary>
-            <div className="max-h-[75vh] overflow-y-auto border-t border-white/10 px-3 pb-4">
+            <div className="max-h-[75vh] overflow-y-auto border-t px-3 pb-4">
               <div className="py-3"><CommandPalette /></div>
               <NavLinks groups={groups} />
               <div className="pt-4">{userBlock}</div>
@@ -128,7 +128,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </details>
         </header>
 
-        <main className="page-in flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-9">{children}</main>
+        <main className="page-in flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">{children}</main>
       </div>
     </div>
   );

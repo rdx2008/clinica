@@ -1,16 +1,10 @@
 import type { Metadata } from "next";
-import { Figtree, Fraunces } from "next/font/google";
+import { Hanken_Grotesk } from "next/font/google";
 import "./globals.css";
 
-const body = Figtree({
+const body = Hanken_Grotesk({
   variable: "--font-body",
   subsets: ["latin"],
-});
-
-const heading = Fraunces({
-  variable: "--font-heading",
-  subsets: ["latin"],
-  axes: ["opsz"],
 });
 
 export const metadata: Metadata = {
@@ -20,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" className={`${body.variable} ${heading.variable} h-full antialiased`}>
+    <html lang="pt-BR" className={`${body.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

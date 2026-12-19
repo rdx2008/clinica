@@ -16,7 +16,7 @@ const input = "rounded border bg-white px-3 py-2 text-sm";
 const btn = "rounded border px-2 py-1 text-xs";
 const STATUS_STYLE: Record<string, { label: string; style: string }> = {
   FATURADO: { label: "Faturado", style: "bg-blue-100 text-blue-800" },
-  PAGO: { label: "Recebido", style: "bg-emerald-100 text-emerald-800" },
+  PAGO: { label: "Recebido", style: "bg-green-100 text-green-800" },
   GLOSADO: { label: "Glosado", style: "bg-red-100 text-red-700" },
   RECURSO: { label: "Em recurso", style: "bg-amber-100 text-amber-800" },
   GLOSA_ACEITA: { label: "Glosa aceita", style: "bg-zinc-200 text-zinc-700" },
@@ -125,7 +125,7 @@ export default async function BatchPage({ params, searchParams }: { params: Prom
         {batch.invoiceExternalId && batch.invoiceStatus !== "ERRO" && batch.invoiceStatus !== "CANCELADA" ? (
           <form action={refreshBatchInvoiceAction} className="flex flex-wrap items-center gap-3 text-sm">
             <input type="hidden" name="id" value={batch.id} />
-            <span className={`rounded px-2 py-0.5 text-xs ${batch.invoiceStatus === "EMITIDA" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>
+            <span className={`rounded px-2 py-0.5 text-xs ${batch.invoiceStatus === "EMITIDA" ? "bg-green-100 text-green-800" : "bg-amber-100 text-amber-800"}`}>
               NFS-e {batch.invoiceStatus === "EMITIDA" ? `emitida${batch.invoiceNumber ? ` nº ${batch.invoiceNumber}` : ""}` : "em processamento"}
             </span>
             {batch.invoiceStatus !== "EMITIDA" && <button className={btn}>Atualizar</button>}

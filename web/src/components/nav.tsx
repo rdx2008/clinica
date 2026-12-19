@@ -46,7 +46,7 @@ export function NavLinks({ groups }: { groups: NavGroup[] }) {
                 <Link href={it.href} className="nav-link" aria-current={isActive(it) ? "page" : undefined}>
                   <Icon name={it.icon} />
                   <span className="flex-1">{it.label}</span>
-                  {!!it.badge && <span className="rounded-full bg-emerald-300 px-1.5 text-[11px] font-semibold text-emerald-950">{it.badge > 99 ? "99+" : it.badge}</span>}
+                  {!!it.badge && <span className="rounded-full bg-emerald-700 px-1.5 text-[11px] font-semibold text-white">{it.badge > 99 ? "99+" : it.badge}</span>}
                 </Link>
               </li>
             ))}

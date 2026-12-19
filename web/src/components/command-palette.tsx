@@ -60,8 +60,8 @@ export function CommandPalette({ variant = "sidebar" }: { variant?: "sidebar" | 
         aria-label="Buscar (Ctrl+K)"
         className={
           variant === "sidebar"
-            ? "flex w-full items-center gap-2 rounded-lg bg-white/10 px-3 py-2 text-left text-sm text-white/70 hover:bg-white/15"
-            : "flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-white"
+            ? "flex w-full items-center gap-2 rounded-lg border bg-zinc-50 px-3 py-2 text-left text-sm text-zinc-500 hover:bg-zinc-100"
+            : "flex h-9 w-9 items-center justify-center rounded-lg border bg-white text-zinc-700"
         }
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="h-[18px] w-[18px]" aria-hidden="true">
@@ -71,7 +71,7 @@ export function CommandPalette({ variant = "sidebar" }: { variant?: "sidebar" | 
         {variant === "sidebar" && (
           <>
             <span className="flex-1">Buscar…</span>
-            <kbd className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-white/60">Ctrl K</kbd>
+            <kbd className="rounded border bg-white px-1.5 py-0.5 text-[10px] text-zinc-500">Ctrl K</kbd>
           </>
         )}
       </button>

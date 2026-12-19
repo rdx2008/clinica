@@ -16,7 +16,7 @@ const btn = "rounded border px-2 py-1 text-xs";
 const STATUS: Record<string, { label: string; style: string }> = {
   A_FATURAR: { label: "A faturar", style: "bg-zinc-100 text-zinc-700" },
   FATURADO: { label: "Faturado", style: "bg-blue-100 text-blue-800" },
-  PAGO: { label: "Recebido", style: "bg-emerald-100 text-emerald-800" },
+  PAGO: { label: "Recebido", style: "bg-green-100 text-green-800" },
   GLOSADO: { label: "Glosado", style: "bg-red-100 text-red-700" },
   RECURSO: { label: "Em recurso", style: "bg-amber-100 text-amber-800" },
   GLOSA_ACEITA: { label: "Glosa aceita", style: "bg-zinc-200 text-zinc-700" },
